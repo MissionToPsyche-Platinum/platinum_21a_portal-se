@@ -68,10 +68,12 @@ export default {
 
     iframeStyle() {
       const isUnity = this.game && this.game.engine === "unity";
-      const baseWidth = isUnity ? 1920 : 1280;
-      const baseHeight = isUnity ? 1320 : 720;
+      const defaultWidth = isUnity ? 980 : 1280;
 
-      if (this.containerWidth < baseWidth) {
+      const baseWidth = this.game?.canvasWidth || (this.game?.largeCanvas ? 1320 : defaultWidth);
+      const baseHeight = Math.round(baseWidth * (isUnity ? 11/16 : 9/16));
+
+      if (isUnity || this.containerWidth < baseWidth) {
         const scale = this.containerWidth / baseWidth;
         return {
           width: `${baseWidth}px`,
