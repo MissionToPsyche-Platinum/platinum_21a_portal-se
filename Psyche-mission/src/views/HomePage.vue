@@ -371,11 +371,6 @@ export default {
       let scored = this.scoreQuiz(filtered, results)
       let topGames = this.getTopGames(scored, results.device)
 
-      //console.log("QUIZ RESULTS:", {filtered, scored, topGames})
-      console.log(topGames.map(game => ({title: game.title, genre: game.genre, score: game.quizScore})))
-
-      console.log("Scroll: ", document.querySelector(".games-placeholder"))
-
       this.showQuizResults = true
       this.quizResults = topGames
       this.isQuizOpen = false

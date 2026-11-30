@@ -4,8 +4,6 @@ import HomePage from "../views/HomePage.vue"
 import NotFound from "../views/NotFound.vue"
 import VrInstructions from '@/views/VrInstructions.vue'
 
-import Login from "@/views/Login.vue";
-
 
 
 
@@ -13,9 +11,6 @@ const routes = [
     {path: "/", component: HomePage},
     {path: "/gamepage", component: GamePage},
     {path: "/game/:id", name: "GamePage", component: GamePage, props: true},
-
-    {path: "/login", name: "Login", component: Login},
-
     {path: "/vr-instructions", name: "VrInstructions", component: VrInstructions},
 
     {

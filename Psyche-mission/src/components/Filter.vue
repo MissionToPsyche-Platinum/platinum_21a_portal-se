@@ -75,8 +75,10 @@
                 <option value="Arcade">Arcade</option>
                 <option value="Adventure">Adventure</option>
                 <option value="Simulation">Simulation</option>
+                <option value="Interactive Simulation">Interactive Simulation</option>
                 <option value="Trivia">Trivia</option>
                 <option value="AR Experience">AR Experience</option>
+                <option value="VR Experience">VR Experience</option>
             </select>
 
 
