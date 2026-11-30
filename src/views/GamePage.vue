@@ -24,6 +24,8 @@ export default {
       displayQr: true,
       suggestedGames: null,
       isFavorite: false, // true if the game is saved in favorite
+      containerWidth: 1280,
+      resizeObserver: null,
     }
   },
   mounted() {
@@ -45,9 +47,14 @@ export default {
     this.loadFavoriteState();
     window.addEventListener("favorites-updated", this.loadFavoriteState);
 
+    this.setupResizeObserver();
+
   },
   beforeUnmount() {
     window.removeEventListener("favorites-updated", this.loadFavoriteState);
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
   },
   computed: {
     // check if background and text colors have been changed
@@ -57,6 +64,29 @@ export default {
       const isDefaultDark = bg === "#000000" && text === "#ffffff";
       const isDefaultLight = bg ==="#ffffff" && text === "#000000";
       return !isDefaultDark && !isDefaultLight;  
+    },
+
+    iframeStyle() {
+      const isUnity = this.game && this.game.engine === "unity";
+      const defaultWidth = isUnity ? 980 : 1280;
+
+      const baseWidth = this.game?.canvasWidth || (this.game?.largeCanvas ? 1320 : defaultWidth);
+      const baseHeight = Math.round(baseWidth * (isUnity ? 11/16 : 9/16));
+
+      if (isUnity || this.containerWidth < baseWidth) {
+        const scale = this.containerWidth / baseWidth;
+        return {
+          width: `${baseWidth}px`,
+          height: `${baseHeight}px`,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        };
+      }
+
+      return {
+        width: "100%",
+        height: "100%",
+      };
     },
   },
   methods: {
@@ -153,6 +183,7 @@ export default {
     
     toggleGame() {
       this.displayQr = false;
+      this.setupResizeObserver();
     },
 
     isMobileDevice() {
@@ -191,6 +222,25 @@ export default {
       window.dispatchEvent(new Event("favorites-updated"));
     },
 
+    setupResizeObserver() {
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect();
+      }
+
+      this.$nextTick(() => {
+        const container = this.$refs.gameContainer;
+        if (!container) return;
+
+        const updateWidth = () => {
+          this.containerWidth = container.getBoundingClientRect().width;
+        };
+
+        updateWidth();
+        this.resizeObserver = new ResizeObserver(updateWidth);
+        this.resizeObserver.observe(container);
+      });
+    },
+
 
   },
 
@@ -201,6 +251,7 @@ export default {
     id() {
       this.displayQr = true;
       this.findGame();
+      this.setupResizeObserver();
     }
   }
 }
@@ -257,7 +308,7 @@ export default {
     </header>
 
     <div class="game">
-      <div v-if="game && game.src" class="game-iframe">
+      <div v-if="game && game.src" class="game-iframe" :class="{ 'unity-iframe': game.engine === 'unity'}">
           <div v-if="game.genre === 'AR Experience' && displayQr" class="qr-code-div">
             <img :src="qrCode" />
             <h3>The AR Experiences are optimized for use with a mobile device.</h3>
@@ -276,12 +327,12 @@ export default {
               </router-link>
             </div>
           </div>
-          <div v-else class="iframe-div">
+          <div ref="gameContainer" v-else class="iframe-div">
             <iframe
-              ref="gameContainer"
               :src="game.src"
               frameborder="0"
               allowfullscreen
+              :style="iframeStyle"
             ></iframe>
 
             <button v-if="game.engine != 'unity'" class="fullscreen-btn" @click="toggleFullscreen">
@@ -497,9 +548,12 @@ input[type="color"] {
 }
 
 .game {
-  margin: 0 48px 32px;
+  margin: 0 auto 32px;
+  width: calc(100% - 96px);
+  max-width: 1440px;
   border: 1px solid currentColor;
   overflow: hidden;
+  background-color: black;
 }
 
 .game h1 {
@@ -516,7 +570,12 @@ input[type="color"] {
 }
 
 .game-iframe {
+  width: 100%;
   aspect-ratio: 16 / 9;
+}
+
+.game-iframe.unity-iframe {
+  aspect-ratio: 16 / 11;
 }
 
 .iframe-div {
@@ -537,9 +596,9 @@ input[type="color"] {
   bottom: 15px;
   right: 15px;
   padding: 8px 12px;
-  background: transparent;
-  color: inherit;
-  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border: 1px solid white;
   border-radius: 4px;
   cursor: pointer;
   font-size: 0.8rem;
@@ -548,9 +607,9 @@ input[type="color"] {
 }
 
 .fullscreen-btn:hover {
-  background: #111111;
-  color: #ffffff;
-  border-color: #111111;
+  background: white;
+  color: black;
+  border-color: white;
 }
 
 :fullscreen .fullscreen-btn {
@@ -760,6 +819,10 @@ input[type="color"] {
     margin-right: 20px;
   }
 
+  .game {
+    width: calc(100% - 40px);
+  }
+
   .game-header {
     padding: 96px 20px 20px;
   }
@@ -783,10 +846,6 @@ input[type="color"] {
   .suggested-games {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-
-  .game-iframe {
-    aspect-ratio: 4 / 5;
   }
 }
 </style>
