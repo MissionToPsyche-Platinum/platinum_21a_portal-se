@@ -95,11 +95,15 @@ export default {
 
         // Sort class by year (newest first)
       } else if (this.sortBy === "class-newest") {
-        sorted.sort((a, b) => b.class.localeCompare(a.class));
+        // regex to pull the year out of the the class strings
+        const getYear = (str) => parseInt(str.match(/\d{4}/)[0], 10);
+        sorted.sort((a, b) => getYear(b.class) - getYear(a.class));
 
         // Sort class by year (oldest first)
       } else if (this.sortBy === "class-oldest") {
-        sorted.sort((a, b) => a.class.localeCompare(b.class));
+        //regex to pull the year out of the the class strings
+        const getYear = (str) => parseInt(str.match(/\d{4}/)[0], 10);
+        sorted.sort((a, b) => getYear(a.class) - getYear(b.class));
 
         // Sort by difficulty (easy to hard)
       } else if (this.sortBy === "difficulty-easy") {
