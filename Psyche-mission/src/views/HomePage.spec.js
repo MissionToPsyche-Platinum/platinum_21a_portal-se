@@ -179,6 +179,67 @@ describe('HomePage empty search', () => {
     expect(wrapper.vm.isDark).toBe(false)
     expect(localStorage.getItem('savedMode')).toBe('Light')
   })
+
+  it('shows a class chip and restores games when the chip is removed', async () => {
+    wrapper = mountHomePage()
+    const allCount = wrapper.vm.filteredGames.length
+
+    expect(wrapper.find('.filter-chips').exists()).toBe(false)
+
+    wrapper.vm.activeFilters.class = 'Iridium - 2024-2025'
+    await wrapper.vm.$nextTick()
+
+    const iridiumCount = wrapper.vm.filteredGames.length
+    expect(iridiumCount).toBeGreaterThan(0)
+    expect(iridiumCount).toBeLessThan(allCount)
+    expect(wrapper.get('.filter-chip').text()).toContain('Class: Iridium - 2024-2025')
+    expect(wrapper.get('.filter-chip').attributes('aria-label')).toBe('Remove Class filter')
+
+    await wrapper.get('.filter-chip').trigger('click')
+
+    expect(wrapper.vm.activeFilters.class).toBe('')
+    expect(wrapper.find('.filter-chips').exists()).toBe(false)
+    expect(wrapper.vm.filteredGames.length).toBe(allCount)
+  })
+
+  it('shows a Web Games chip from the platform control and clears it with the chip', async () => {
+    wrapper = mountHomePage()
+
+    const webPlatform = wrapper.findAll('.platform').find((platform) => platform.text().includes('Web Games'))
+    expect(webPlatform).toBeTruthy()
+    await webPlatform.trigger('click')
+
+    expect(wrapper.vm.activeFilters.genre).toBe('Web Based')
+    expect(wrapper.get('.filter-chip').text()).toContain('Genre: Web Games')
+    expect(wrapper.vm.filteredGames.every((game) => game.genre !== 'AR Experience' && game.genre !== 'VR Experience')).toBe(true)
+
+    await wrapper.get('.filter-chip').trigger('click')
+
+    expect(wrapper.vm.activeFilters.genre).toBe('')
+    expect(wrapper.find('.filter-chips').exists()).toBe(false)
+  })
+
+  it('keeps the other chip when one of two filters is removed', async () => {
+    wrapper = mountHomePage()
+
+    wrapper.vm.activeFilters.class = 'Iridium - 2024-2025'
+    wrapper.vm.activeFilters.age = 'High School'
+    await wrapper.vm.$nextTick()
+
+    const chips = wrapper.findAll('.filter-chip')
+    expect(chips).toHaveLength(2)
+    expect(chips.map((chip) => chip.text()).join(' ')).toContain('Class: Iridium - 2024-2025')
+    expect(chips.map((chip) => chip.text()).join(' ')).toContain('Age: High School')
+
+    const classChip = chips.find((chip) => chip.text().includes('Class:'))
+    await classChip.trigger('click')
+
+    expect(wrapper.vm.activeFilters.class).toBe('')
+    expect(wrapper.vm.activeFilters.age).toBe('High School')
+    expect(wrapper.findAll('.filter-chip')).toHaveLength(1)
+    expect(wrapper.get('.filter-chip').text()).toContain('Age: High School')
+    expect(wrapper.vm.filteredGames.every((game) => game.age === 'High School')).toBe(true)
+  })
 })
 
 
