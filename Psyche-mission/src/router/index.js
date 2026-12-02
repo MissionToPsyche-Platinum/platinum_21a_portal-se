@@ -5,8 +5,6 @@ import NotFound from "../views/NotFound.vue"
 import VrInstructions from '@/views/VrInstructions.vue'
 
 
-
-
 const routes = [
     {path: "/", component: HomePage},
     {path: "/gamepage", component: GamePage},
