@@ -715,7 +715,7 @@ export default {
           {{ favoritesOnly ? `Show All Games ${favoritesCount}` : `Show Favorite Games ${favoritesCount}` }}
 
         </button>-->
-        <section v-if="favoriteGames.length > 0" class="favorites-row-section">
+        <section v-if="favoriteGames.length > 0 && !favoritesOnly" class="favorites-row-section">
           <h2 class="favorites-row-title">Favorite Games {{ favoritesCount }}</h2>
 
           <div class="favorites-scroll-row">
