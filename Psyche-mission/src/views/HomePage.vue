@@ -599,12 +599,17 @@ export default {
       this.hoveredGame = null;
     },
 
-    // The position of the mouse pointer, offset by 15 pixels
+    // The position of the mouse pointer
     // used to determine where to display the GamePreview
+    // clamps to the viewport to prevent displaying offscreen
     updatePos(event) {
+      const cardWidth = 340;
+      const cardHeight = 380;
+      const x = Math.min(event.clientX + 15, window.innerWidth - cardWidth - 16);
+      const y = Math.min(event.clientY + 15, window.innerHeight - cardHeight - 16);
       this.mousePos = {
-        x: event.clientX + 15,
-        y: event.clientY + 15
+        x: Math.max(16, x),
+        y: Math.max(16, y)
       };
     },
   },
