@@ -69,7 +69,7 @@ export default {
           genreMatch = game.genre === this.activeFilters.genre;
         }
 
-        const classMatch = this.activeFilters.class ? game.class === this.activeFilters.class : true;
+        const classMatch = this.activeFilters.class ? game.className === this.activeFilters.class : true;
         const ageMatch = this.activeFilters.age ? game.age === this.activeFilters.age : true;
         const difficultyMatch = this.activeFilters.difficulty ? game.difficulty === this.activeFilters.difficulty : true;
         const normalizedSearch = this.searchRequest.trim().replace(/\s+/g, " ").toLowerCase();
