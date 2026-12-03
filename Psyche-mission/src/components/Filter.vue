@@ -16,6 +16,13 @@
                search: ""
            };
        },
+       mounted() {
+        // event listener for when a user clicks away from filter drop down
+        document.addEventListener("click", this.handleOutsideClick);
+       },
+       beforeUnmount() {
+        document.removeEventListener("click", this.handleOutsideClick);
+       },
        watch: {
            filters: {
                deep: true,
@@ -25,6 +32,12 @@
            }
        },
        methods: {
+        // close filter drop down when user clicks outside of it
+        handleOutsideClick(e) {
+            if (this.isOpen && !this.$el.contains(e.target)) {
+                this.isOpen = false;
+            }
+        },
            updateSort() {  // emit the selected sort option to the HomePage component
                this.$emit("sort-games", this.sortBy);
            },

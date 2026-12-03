@@ -23,7 +23,15 @@ export default {
 <template>
    <div class="searchBar" :class="{ dark: isDark }">
        <input type="text" v-model="searchRequest" placeholder="Search" class="searchInput" @input="emitSearch" />
-       <button class="searchButton" @click="emitSearch">Search</button>
+       <button
+        v-if="searchRequest"
+        type="button"
+        class="clearButton"
+        aria-label="Clear search"
+        @click="clear"
+       >
+        x
+       </button>
    </div>
 </template>
 
@@ -66,5 +74,27 @@ export default {
 
 .searchButton:hover {
    background-color: #333333;
+}
+
+.clearButton {    
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border: none;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, currentColor 18%, transparent);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.clearButton:hover {
+  background-color: color-mix(in srgb, currentColor 32%, transparent);
+  transform: scale(1.08);
 }
 </style>
