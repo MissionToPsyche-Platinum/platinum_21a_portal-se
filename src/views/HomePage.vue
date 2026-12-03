@@ -95,11 +95,15 @@ export default {
 
         // Sort class by year (newest first)
       } else if (this.sortBy === "class-newest") {
-        sorted.sort((a, b) => b.class.localeCompare(a.class));
+        // regex to pull the year out of the the class strings
+        const getYear = (str) => parseInt(str.match(/\d{4}/)[0], 10);
+        sorted.sort((a, b) => getYear(b.class) - getYear(a.class));
 
         // Sort class by year (oldest first)
       } else if (this.sortBy === "class-oldest") {
-        sorted.sort((a, b) => a.class.localeCompare(b.class));
+        //regex to pull the year out of the the class strings
+        const getYear = (str) => parseInt(str.match(/\d{4}/)[0], 10);
+        sorted.sort((a, b) => getYear(a.class) - getYear(b.class));
 
         // Sort by difficulty (easy to hard)
       } else if (this.sortBy === "difficulty-easy") {
@@ -367,11 +371,6 @@ export default {
       let scored = this.scoreQuiz(filtered, results)
       let topGames = this.getTopGames(scored, results.device)
 
-      //console.log("QUIZ RESULTS:", {filtered, scored, topGames})
-      console.log(topGames.map(game => ({title: game.title, genre: game.genre, score: game.quizScore})))
-
-      console.log("Scroll: ", document.querySelector(".games-placeholder"))
-
       this.showQuizResults = true
       this.quizResults = topGames
       this.isQuizOpen = false
@@ -600,12 +599,17 @@ export default {
       this.hoveredGame = null;
     },
 
-    // The position of the mouse pointer, offset by 15 pixels
+    // The position of the mouse pointer
     // used to determine where to display the GamePreview
+    // clamps to the viewport to prevent displaying offscreen
     updatePos(event) {
+      const cardWidth = 340;
+      const cardHeight = 380;
+      const x = Math.min(event.clientX + 15, window.innerWidth - cardWidth - 16);
+      const y = Math.min(event.clientY + 15, window.innerHeight - cardHeight - 16);
       this.mousePos = {
-        x: event.clientX + 15,
-        y: event.clientY + 15
+        x: Math.max(16, x),
+        y: Math.max(16, y)
       };
     },
   },
@@ -716,7 +720,7 @@ export default {
           {{ favoritesOnly ? `Show All Games ${favoritesCount}` : `Show Favorite Games ${favoritesCount}` }}
 
         </button>-->
-        <section v-if="favoriteGames.length > 0" class="favorites-row-section">
+        <section v-if="favoriteGames.length > 0 && !favoritesOnly" class="favorites-row-section">
           <h2 class="favorites-row-title">Favorite Games {{ favoritesCount }}</h2>
 
           <div class="favorites-scroll-row">
