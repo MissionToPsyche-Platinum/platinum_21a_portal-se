@@ -39,6 +39,9 @@ export default {
             }
 
             this.requests = await response.json();
+            console.log("history data: ", this.requests)
+            console.log("First game:", this.requests[0]?.game);
+            console.log("First title:", this.requests[0]?.game?.title);
         }
         catch (err) {
             this.error = err.message;
@@ -68,8 +71,6 @@ export default {
                    {{requests.length === 1 ? "request" : "requests"}}
                </span>
                 </div>
-
-
                 <div v-if="loading" class="message">Loading your requests...</div>
                 <div v-else-if="error" class="error message">{{ error }}</div>
                 <div v-else-if="requests.length === 0" class="empty">
@@ -111,6 +112,7 @@ export default {
                         </div>
                     </article>
                 </div>
+
             </section>
         </main>
     </UserPortalLayout>
@@ -120,6 +122,20 @@ export default {
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+.request-card {
+    color: #303640;
+    background: #fff;
+}
+
+.request-card h3,
+.request-details {
+    color: inherit;
+}
+
+.request-details p {
+    margin: 0.4rem 0;
+    line-height: 1.45;
+}
 .requests-page {
     max-width: 900px;
     margin: 2rem auto;
