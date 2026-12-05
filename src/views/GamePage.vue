@@ -136,6 +136,12 @@ export default {
         this.$router.replace({ name: "NotFound" });
       } else {
         this.game = gameFound;
+
+        if (this.game.genre === 'AR Experience' && this.isMobileDevice() && this.game.src) {
+          window.location.href = this.game.src;
+          return;
+        }
+
         this.suggestedGames = getSuggestions(this.game.id);
         this.generateQR();
       }
